@@ -21,7 +21,9 @@
         .xi { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         ul { margin: 0 0 12px; padding-left: 18px; }
         .error { color: #8a1f1f; min-height: 1.2em; }
-        button { font: inherit; padding: 7px 12px; margin-top: 22px; }
+        .note-box { background: #f7f7f7; border: 1px solid #ddd; padding: 10px 12px; margin-bottom: 12px; }
+        .note-box input { width: 100%; max-width: 420px; margin: 4px 0 8px; }
+        button { font: inherit; padding: 7px 12px; margin-bottom: 12px; }
         @media (max-width: 700px) { .xi { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -54,10 +56,13 @@
                         @endforeach
                     </select>
                 </div>
-                <div>
-                    <button type="submit">Show comparison</button>
-                </div>
             </div>
+            <div class="note-box">
+                <label for="ask">Ask about this comparison</label>
+                <input id="ask" name="ask" type="text" value="{{ $asked }}" placeholder="who comes in, or the runs">
+                <p>{{ $reply }}</p>
+            </div>
+            <button type="submit">Show comparison</button>
         </form>
         <p>Stand-in rule: next listed {{ $player['role'] }} is {{ $standIn }}.</p>
         <p class="error">{{ $error }}</p>
