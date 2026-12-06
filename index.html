@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>T20 Lineup Analytics and Innings Comparison System</title>
+  <style>
+    :root {
+      --ink: #1c1c1c;
+      --muted: #5c5c5c;
+      --line: #d7d7d7;
+      --paper: #f6f6f4;
+      --card: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Times New Roman", Times, serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .note {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 18px 18px 8px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    select {
+      font-family: inherit;
+      font-size: 16px;
+      padding: 6px 8px;
+      min-width: 280px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 16px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    th { font-weight: 700; }
+    .tag {
+      display: inline-block;
+      border: 1px solid var(--ink);
+      padding: 2px 8px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .xi {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    ul { margin: 8px 0 16px; padding-left: 18px; }
+    @media (max-width: 640px) {
+      .xi { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>T20 Lineup Analytics and Innings Comparison System</h1>
+    <p class="note">First page only. The figures below are an example estimate, not a trained result and not a score that will happen.</p>
+
+    <section class="card">
+      <span class="tag">Estimate</span>
+      <label for="player">Mark one player unavailable</label>
+      <select id="player">
+        <option value="opener">Opener</option>
+        <option value="death" selected>Death bowler</option>
+      </select>
+      <table>
+        <thead>
+          <tr><th></th><th>Runs</th><th>Wickets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Original XI</td><td id="base-runs">172</td><td id="base-wkts">6</td></tr>
+          <tr><td id="edited-label">Death bowler removed</td><td id="edit-runs">184</td><td id="edit-wkts">5</td></tr>
+          <tr><td>Difference</td><td id="diff-runs">+12</td><td id="diff-wkts">−1</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="xi">
+      <div class="card">
+        <h2>Original XI</h2>
+        <ul id="xi-original"></ul>
+      </div>
+      <div class="card">
+        <h2>Edited XI</h2>
+        <ul id="xi-edited"></ul>
+      </div>
+    </section>
+  </main>
+  <script>
+    const xi = [
+      "Opener",
+      "Opener",
+      "Number 3",
+      "Number 4",
+      "Number 5",
+      "All-rounder",
+      "Wicketkeeper",
+      "Bowler",
+      "Bowler",
+      "Death bowler",
+      "Bowler"
+    ];
+    const examples = {
+      opener: { label: "Opener removed", runs: 161, wkts: 6 },
+      death: { label: "Death bowler removed", runs: 184, wkts: 5 }
+    };
+    const base = { runs: 172, wkts: 6 };
+
+    function list(el, names) {
+      el.innerHTML = names.map(function (name) {
+        return "<li>" + name + "</li>";
+      }).join("");
+    }
+
+    function signed(n) {
+      return (n > 0 ? "+" : "") + n;
+    }
+
+    function render() {
+      const key = document.getElementById("player").value;
+      const next = examples[key];
+      const edited = xi.slice();
+      const index = edited.indexOf(key === "opener" ? "Opener" : "Death bowler");
+      edited[index] = "Stand-in (" + (key === "opener" ? "opener" : "bowler") + ")";
+      document.getElementById("edited-label").textContent = next.label;
+      document.getElementById("edit-runs").textContent = next.runs;
+      document.getElementById("edit-wkts").textContent = next.wkts;
+      document.getElementById("diff-runs").textContent = signed(next.runs - base.runs);
+      document.getElementById("diff-wkts").textContent = signed(next.wkts - base.wkts).replace("-", "−");
+      list(document.getElementById("xi-original"), xi);
+      list(document.getElementById("xi-edited"), edited);
+    }
+
+    document.getElementById("player").addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
