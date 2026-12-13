@@ -11,9 +11,23 @@ class ComparisonController extends Controller
 {
     public function index(Request $request)
     {
+        if ($request->isMethod('post')) {
+            $request->session()->put('comparison', [
+                'match' => (string) $request->input('match', ''),
+                'team' => (string) $request->input('team', ''),
+                'player' => (string) $request->input('player', ''),
+                'match_id' => trim((string) $request->input('match_id', '')),
+                'ask' => trim((string) $request->input('ask', '')),
+            ]);
+
+            return redirect('/', 303);
+        }
+
+        $choice = $request->session()->get('comparison', []);
+
         $matches = array_merge(CricsheetMatches::all(), SampleMatches::all());
-        $typed = trim((string) $request->query('match_id', ''));
-        $selectedId = $typed !== '' ? $typed : (string) $request->query('match', $matches[0]['id']);
+        $typed = trim((string) ($choice['match_id'] ?? ''));
+        $selectedId = $typed !== '' ? $typed : (string) ($choice['match'] ?? $matches[0]['id']);
 
         $match = null;
         foreach ($matches as $item) {
@@ -31,7 +45,7 @@ class ComparisonController extends Controller
 
         $match = $this->withSides($match);
         $teamNames = array_keys($match['sides']);
-        $team = (string) $request->query('team', $teamNames[0]);
+        $team = (string) ($choice['team'] ?? $teamNames[0]);
         if (! isset($match['sides'][$team])) {
             $team = $teamNames[0];
         }
@@ -53,7 +67,7 @@ class ComparisonController extends Controller
         $match['ball_count'] = $side['ball_count'];
         $match['batted'] = $side['batted'];
 
-        $playerName = (string) $request->query('player', $match['xi'][0]['name']);
+        $playerName = (string) ($choice['player'] ?? $match['xi'][0]['name']);
         $player = null;
         foreach ($match['xi'] as $item) {
             if ($item['name'] === $playerName) {
@@ -90,7 +104,7 @@ class ComparisonController extends Controller
             ];
         }
 
-        $asked = trim((string) $request->query('ask', ''));
+        $asked = trim((string) ($choice['ask'] ?? ''));
         $reply = $this->reply($asked, $player, $standIn, $match, $after, $difference);
 
         return view('comparison', [
