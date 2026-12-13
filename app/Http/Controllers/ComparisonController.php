@@ -29,6 +29,30 @@ class ComparisonController extends Controller
             $match = $matches[0];
         }
 
+        $match = $this->withSides($match);
+        $teamNames = array_keys($match['sides']);
+        $team = (string) $request->query('team', $teamNames[0]);
+        if (! isset($match['sides'][$team])) {
+            $team = $teamNames[0];
+        }
+        $side = $match['sides'][$team];
+        $otherName = '';
+        foreach ($teamNames as $name) {
+            if ($name !== $team) {
+                $otherName = $name;
+                break;
+            }
+        }
+
+        $match['batting'] = $team;
+        $match['bowling'] = $otherName;
+        $match['xi'] = $side['xi'];
+        $match['other_xi'] = $otherName === '' ? [] : array_column($match['sides'][$otherName]['xi'], 'name');
+        $match['base'] = ['runs' => $side['runs'], 'wickets' => $side['wickets']];
+        $match['balls'] = $side['balls'];
+        $match['ball_count'] = $side['ball_count'];
+        $match['batted'] = $side['batted'];
+
         $playerName = (string) $request->query('player', $match['xi'][0]['name']);
         $player = null;
         foreach ($match['xi'] as $item) {
@@ -82,7 +106,29 @@ class ComparisonController extends Controller
             'error' => $error,
             'asked' => $asked,
             'reply' => $reply,
+            'teams' => $teamNames,
+            'team' => $team,
         ]);
+    }
+
+    private function withSides(array $match): array
+    {
+        if (isset($match['sides'])) {
+            return $match;
+        }
+
+        $match['sides'] = [
+            'Sample XI' => [
+                'xi' => $match['xi'],
+                'runs' => $match['base']['runs'],
+                'wickets' => $match['base']['wickets'],
+                'balls' => [],
+                'ball_count' => 0,
+                'batted' => true,
+            ],
+        ];
+
+        return $match;
     }
 
     private function reply(string $asked, array $player, ?string $standIn, array $match, ?array $after, ?array $difference): string
@@ -95,6 +141,10 @@ class ComparisonController extends Controller
             $place = $standIn === null
                 ? 'The file does not name a bench, so the place is left open.'
                 : $standIn.' comes in.';
+            if (! ($match['batted'] ?? true)) {
+                return $name.' is in the '.$match['batting'].' XI. This team did not bat in the file, so there is no innings total.';
+            }
+
             $fileLine = $name.' is taken out of the '.$match['batting'].' XI. '.$place.' The innings on the file is '.$base['runs'].' for '.$base['wickets'].'.';
 
             if ($question === '' || str_contains($question, 'who') || str_contains($question, 'stand') || str_contains($question, 'replace')) {

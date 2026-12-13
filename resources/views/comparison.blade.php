@@ -9,7 +9,6 @@
 <body class="bg-slate-100 text-slate-900">
     <header class="bg-green-800 text-white">
         <div class="max-w-5xl mx-auto px-4 py-4">
-            <p class="text-sm text-green-200">6CS007</p>
             <h1 class="text-xl font-semibold leading-snug">T20 Lineup Analytics and Innings Comparison System</h1>
         </div>
     </header>
@@ -20,18 +19,26 @@
                 {{ ($match['source'] ?? '') === 'cricsheet' ? 'Counted from the Cricsheet file.' : 'Saved example figures.' }}
             </p>
             <form method="get" action="{{ url('/') }}" class="space-y-3">
-                <div class="grid gap-3 md:grid-cols-4 md:items-end">
+                <div class="grid gap-3 md:grid-cols-6 md:items-end">
                     <div class="md:col-span-2">
                         <label for="match" class="block text-sm mb-1">Match</label>
-                        <select id="match" name="match" class="w-full h-10 border border-slate-400 bg-white px-2">
+                        <select id="match" name="match" onchange="document.getElementById('match-id').value=''; this.form.submit()" class="w-full h-10 border border-slate-400 bg-white px-2">
                             @foreach ($matches as $item)
-                                <option value="{{ $item['id'] }}" @selected($item['id'] === $match['id'] && $typedId === '')>{{ $item['id'] }}  {{ $item['title'] }}</option>
+                                <option value="{{ $item['id'] }}" @selected($item['id'] === $match['id'] && $typedId === '')>{{ $item['title'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="team" class="block text-sm mb-1">Team</label>
+                        <select id="team" name="team" onchange="this.form.submit()" class="w-full h-10 border border-slate-400 bg-white px-2">
+                            @foreach ($teams as $name)
+                                <option value="{{ $name }}" @selected($name === $team)>{{ $name }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div>
                         <label for="player" class="block text-sm mb-1">Player out</label>
-                        <select id="player" name="player" class="w-full h-10 border border-slate-400 bg-white px-2">
+                        <select id="player" name="player" onchange="this.form.submit()" class="w-full h-10 border border-slate-400 bg-white px-2">
                             @foreach ($match['xi'] as $item)
                                 <option value="{{ $item['name'] }}" @selected($item['name'] === $player['name'])>{{ $item['name'] }}@if ($item['role'] !== '') ({{ $item['role'] }})@endif</option>
                             @endforeach

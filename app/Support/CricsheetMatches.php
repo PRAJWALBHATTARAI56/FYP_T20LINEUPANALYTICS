@@ -37,64 +37,75 @@ class CricsheetMatches
         }
 
         $info = $data['info'];
-        $innings = $data['innings'][0];
-        $batting = (string) ($innings['team'] ?? '');
-        $teams = $info['teams'] ?? [];
+        $teams = array_values($info['teams'] ?? []);
         $players = $info['players'] ?? [];
-        $xiNames = $players[$batting] ?? [];
-        if ($batting === '' || $xiNames === []) {
+        if ($teams === []) {
             return null;
         }
 
-        $bowling = '';
+        $sides = [];
         foreach ($teams as $team) {
-            if ($team !== $batting) {
-                $bowling = (string) $team;
-                break;
+            $xi = [];
+            foreach (array_slice($players[$team] ?? [], 0, 11) as $name) {
+                $xi[] = ['name' => (string) $name, 'role' => ''];
             }
+            if ($xi === []) {
+                continue;
+            }
+            $sides[$team] = [
+                'xi' => $xi,
+                'runs' => 0,
+                'wickets' => 0,
+                'balls' => [],
+                'ball_count' => 0,
+                'batted' => false,
+            ];
+        }
+        if ($sides === []) {
+            return null;
         }
 
-        $runs = 0;
-        $wickets = 0;
-        $ballCount = 0;
-        $balls = [];
-        foreach ($innings['overs'] ?? [] as $over) {
-            $overNo = (int) ($over['over'] ?? 0);
-            foreach ($over['deliveries'] ?? [] as $index => $delivery) {
-                $ballCount++;
-                $runs += (int) ($delivery['runs']['total'] ?? 0);
-                $wickets += count($delivery['wickets'] ?? []);
-                if (count($balls) < 6) {
-                    $balls[] = [
-                        'ball' => ($overNo + 1).'.'.($index + 1),
-                        'batter' => (string) ($delivery['batter'] ?? ''),
-                        'bowler' => (string) ($delivery['bowler'] ?? ''),
-                    ];
+        foreach ($data['innings'] as $innings) {
+            $team = (string) ($innings['team'] ?? '');
+            if (! isset($sides[$team]) || $sides[$team]['batted']) {
+                continue;
+            }
+            $runs = 0;
+            $wickets = 0;
+            $ballCount = 0;
+            $balls = [];
+            foreach ($innings['overs'] ?? [] as $over) {
+                $overNo = (int) ($over['over'] ?? 0);
+                foreach ($over['deliveries'] ?? [] as $index => $delivery) {
+                    $ballCount++;
+                    $runs += (int) ($delivery['runs']['total'] ?? 0);
+                    $wickets += count($delivery['wickets'] ?? []);
+                    if (count($balls) < 6) {
+                        $balls[] = [
+                            'ball' => ($overNo + 1).'.'.($index + 1),
+                            'batter' => (string) ($delivery['batter'] ?? ''),
+                            'bowler' => (string) ($delivery['bowler'] ?? ''),
+                        ];
+                    }
                 }
             }
+            $sides[$team]['runs'] = $runs;
+            $sides[$team]['wickets'] = $wickets;
+            $sides[$team]['balls'] = $balls;
+            $sides[$team]['ball_count'] = $ballCount;
+            $sides[$team]['batted'] = true;
         }
 
-        $xi = [];
-        foreach (array_slice($xiNames, 0, 11) as $name) {
-            $xi[] = ['name' => (string) $name, 'role' => ''];
-        }
-
+        $names = array_keys($sides);
         $date = $info['dates'][0] ?? '';
-        $id = pathinfo($file, PATHINFO_FILENAME);
 
         return [
-            'id' => $id,
-            'title' => $batting.' v '.$bowling.', '.$date,
+            'id' => pathinfo($file, PATHINFO_FILENAME),
+            'title' => $names[0].' v '.($names[1] ?? '').', '.$date,
             'source' => 'cricsheet',
-            'batting' => $batting,
-            'bowling' => $bowling,
-            'xi' => $xi,
-            'other_xi' => array_map('strval', array_slice($players[$bowling] ?? [], 0, 11)),
+            'sides' => $sides,
             'bench' => [],
-            'base' => ['runs' => $runs, 'wickets' => $wickets],
             'after' => [],
-            'balls' => $balls,
-            'ball_count' => $ballCount,
         ];
     }
 }
