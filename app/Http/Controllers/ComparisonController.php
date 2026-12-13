@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\CricsheetMatches;
 use App\Support\SampleMatches;
+use App\Support\StandIn;
 use Illuminate\Http\Request;
 
 class ComparisonController extends Controller
 {
     public function index(Request $request)
     {
-        $matches = SampleMatches::all();
+        $matches = array_merge(CricsheetMatches::all(), SampleMatches::all());
         $typed = trim((string) $request->query('match_id', ''));
         $selectedId = $typed !== '' ? $typed : (string) $request->query('match', $matches[0]['id']);
 
@@ -23,7 +25,7 @@ class ComparisonController extends Controller
 
         $error = null;
         if ($match === null) {
-            $error = 'No sample match with id '.$selectedId.'.';
+            $error = 'No match with id '.$selectedId.'.';
             $match = $matches[0];
         }
 
@@ -39,18 +41,25 @@ class ComparisonController extends Controller
             $player = $match['xi'][0];
         }
 
-        $standIn = $match['bench'][$player['role']];
+        $standIn = StandIn::forRole($player['role'], $match['bench'] ?? []);
         $original = array_column($match['xi'], 'name');
         $edited = [];
         foreach ($match['xi'] as $item) {
-            $edited[] = $item['name'] === $player['name'] ? $standIn : $item['name'];
+            if ($item['name'] === $player['name']) {
+                if ($standIn !== null) {
+                    $edited[] = $standIn;
+                }
+                continue;
+            }
+            $edited[] = $item['name'];
         }
 
         $after = $match['after'][$player['name']] ?? null;
         $difference = null;
-        if ($after === null) {
+        $fromFile = ($match['source'] ?? '') === 'cricsheet';
+        if ($after === null && ! $fromFile) {
             $error = $error ?: 'This page has an example figure only for some names in the XI.';
-        } else {
+        } elseif ($after !== null) {
             $difference = [
                 'runs' => $after['runs'] - $match['base']['runs'],
                 'wickets' => $after['wickets'] - $match['base']['wickets'],
@@ -76,11 +85,32 @@ class ComparisonController extends Controller
         ]);
     }
 
-    private function reply(string $asked, array $player, string $standIn, array $match, ?array $after, ?array $difference): string
+    private function reply(string $asked, array $player, ?string $standIn, array $match, ?array $after, ?array $difference): string
     {
         $question = strtolower($asked);
         $name = $player['name'];
         $base = $match['base'];
+
+        if (($match['source'] ?? '') === 'cricsheet') {
+            $place = $standIn === null
+                ? 'The file does not name a bench, so the place is left open.'
+                : $standIn.' comes in.';
+            $fileLine = $name.' is taken out of the '.$match['batting'].' XI. '.$place.' The innings on the file is '.$base['runs'].' for '.$base['wickets'].'.';
+
+            if ($question === '' || str_contains($question, 'who') || str_contains($question, 'stand') || str_contains($question, 'replace')) {
+                return $fileLine;
+            }
+
+            if (str_contains($question, 'run')) {
+                return 'The first innings on the file is '.$base['runs'].' runs. I have not filled in a figure for '.$name.' removed.';
+            }
+
+            if (str_contains($question, 'wicket')) {
+                return 'The first innings on the file is '.$base['wickets'].' wickets. I have not filled in a figure for '.$name.' removed.';
+            }
+
+            return 'I can say who is out, the runs on the file, or the wickets on the file.';
+        }
 
         if ($after === null) {
             return 'I do not have an example figure for '.$name.'. Pick A. Sharma, J. Basnet or F. Lama on sample 1, or R. Oli, A. BK or W. Ghale on sample 2.';

@@ -30,14 +30,14 @@
 <body>
 <main>
     <h1>T20 Lineup Analytics and Innings Comparison System</h1>
-    <p class="note">First page, built in Laravel. The runs and wickets are stored example figures for these two sample innings.</p>
+    <p class="note">Laravel page. The two sample innings still use saved figures. A Cricsheet file shows the teams, the XI, and the batter and bowler on each ball. That total is counted from the file.</p>
 
     <section class="card">
-        <span class="tag">Estimate</span>
+        <span class="tag">{{ ($match['source'] ?? '') === 'cricsheet' ? 'From file' : 'Estimate' }}</span>
         <form method="get" action="{{ url('/') }}">
             <div class="row">
                 <div>
-                    <label for="match">Sample match</label>
+                    <label for="match">Match</label>
                     <select id="match" name="match">
                         @foreach ($matches as $item)
                             <option value="{{ $item['id'] }}" @selected($item['id'] === $match['id'] && $typedId === '')>{{ $item['id'] }}  {{ $item['title'] }}</option>
@@ -52,7 +52,7 @@
                     <label for="player">One player unavailable</label>
                     <select id="player" name="player">
                         @foreach ($match['xi'] as $item)
-                            <option value="{{ $item['name'] }}" @selected($item['name'] === $player['name'])>{{ $item['name'] }} ({{ $item['role'] }})</option>
+                            <option value="{{ $item['name'] }}" @selected($item['name'] === $player['name'])>{{ $item['name'] }}@if ($item['role'] !== '') ({{ $item['role'] }})@endif</option>
                         @endforeach
                     </select>
                 </div>
@@ -64,7 +64,11 @@
             </div>
             <button type="submit">Show comparison</button>
         </form>
-        <p>Stand-in rule: next listed {{ $player['role'] }} is {{ $standIn }}.</p>
+        @if ($standIn)
+            <p>Stand-in rule: next listed {{ $player['role'] }} is {{ $standIn }}.</p>
+        @else
+            <p>Stand-in rule: next listed player of the same role. This file has the XI, but it does not list roles or a bench, so the place is left open.</p>
+        @endif
         <p class="error">{{ $error }}</p>
         <table>
             <thead>
@@ -96,7 +100,7 @@
 
     <section class="xi">
         <div class="card">
-            <h2>Original XI</h2>
+            <h2>{{ $match['batting'] ?? 'Original' }} XI</h2>
             <ul>
                 @foreach ($original as $name)
                     <li>{{ $name }}</li>
@@ -112,6 +116,43 @@
             </ul>
         </div>
     </section>
+
+    @if (!empty($match['other_xi']))
+        <section class="card">
+            <h2>{{ $match['bowling'] }} XI</h2>
+            <ul>
+                @foreach ($match['other_xi'] as $name)
+                    <li>{{ $name }}</li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    @if (!empty($match['balls']))
+        <section class="card">
+            <h2>Balls read from the file</h2>
+            <p>First innings, {{ $match['ball_count'] }} balls. Batter and bowler on the first six:</p>
+            <table>
+                <thead>
+                <tr>
+                    <th>Ball</th>
+                    <th>Batter</th>
+                    <th>Bowler</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach ($match['balls'] as $ball)
+                    <tr>
+                        <td>{{ $ball['ball'] }}</td>
+                        <td>{{ $ball['batter'] }}</td>
+                        <td>{{ $ball['bowler'] }}</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+            <p class="note">Match file from Cricsheet.</p>
+        </section>
+    @endif
 </main>
 </body>
 </html>
