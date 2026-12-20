@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Catalogue;
 use App\Support\CricsheetMatches;
 use App\Support\SampleMatches;
 use App\Support\StandIn;
@@ -20,7 +21,29 @@ class ComparisonController extends Controller
                 'ask' => trim((string) $request->input('ask', '')),
             ]);
 
-            return redirect('/', 303);
+            return redirect()->route('matchups', [], 303);
+        }
+
+        $group = Catalogue::side((string) $request->query('side', 'men'));
+        if ($request->hasAny(['match', 'team', 'player', 'match_id', 'ask'])) {
+            $current = $request->session()->get('comparison', []);
+            foreach (['match', 'team', 'player', 'match_id', 'ask'] as $key) {
+                if ($request->exists($key)) {
+                    $current[$key] = trim((string) $request->query($key, ''));
+                }
+            }
+            $request->session()->put('comparison', $current);
+
+            return redirect()->route('matchups', $group === 'women' ? ['side' => 'women'] : [], 303);
+        }
+
+        if ($group === 'women') {
+            return view('browse.unavailable', [
+                'page' => 'matchups',
+                'side' => 'women',
+                'title' => 'Matchups',
+                'message' => 'No women\'s matches are in this folder, so there is no lineup to compare.',
+            ]);
         }
 
         $choice = $request->session()->get('comparison', []);
@@ -122,6 +145,8 @@ class ComparisonController extends Controller
             'reply' => $reply,
             'teams' => $teamNames,
             'team' => $team,
+            'side' => $group,
+            'page' => 'matchups',
         ]);
     }
 

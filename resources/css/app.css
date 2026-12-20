@@ -4,6 +4,17 @@
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
 
+@theme {
+    --color-pitch: #f1f5f9;
+    --color-ink: #0f172a;
+    --color-faint: #64748b;
+    --color-line: #e2e8f0;
+    --color-card: #ffffff;
+    --color-link: #2563eb;
+    --color-chip: #e2e8f0;
+    --color-btn: #2563eb;
+}
+
 @layer base {
     html {
         color-scheme: light;

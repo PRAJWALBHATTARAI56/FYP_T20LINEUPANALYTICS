@@ -1,20 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>T20 Lineup Analytics and Innings Comparison System</title>
-    @vite(['resources/css/app.css'])
-</head>
-<body class="bg-slate-100 text-slate-900 antialiased">
-    <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-6xl items-baseline justify-between gap-4 px-4 py-3">
-            <p class="text-sm font-semibold tracking-tight">T20 Lineup</p>
-            <p class="truncate text-xs text-slate-500">{{ $match['title'] }}</p>
-        </div>
-    </header>
+@extends('layout')
 
-    <main class="mx-auto max-w-6xl space-y-3 px-4 py-4">
+@section('content')
         <section class="rounded-lg border border-slate-200 bg-white px-4 py-4">
             <div class="flex items-baseline justify-between gap-3">
                 <h2 class="text-sm font-semibold">Choose a match</h2>
@@ -22,7 +8,7 @@
                     {{ ($match['source'] ?? '') === 'cricsheet' ? 'Counted from the Cricsheet file.' : 'Saved example figures.' }}
                 </p>
             </div>
-            <form method="post" action="/" class="mt-3 space-y-3">
+            <form method="post" action="{{ route('matchups') }}" class="mt-3 space-y-3">
                 @csrf
                 <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(19rem,1.65fr)_minmax(8.5rem,0.9fr)_minmax(11rem,1.15fr)_9.5rem]">
                     <div class="min-w-0">
@@ -173,6 +159,4 @@
                 </div>
             </section>
         @endif
-    </main>
-</body>
-</html>
+@endsection
