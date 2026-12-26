@@ -5,8 +5,18 @@
     @include('browse.discipline')
 
     <section>
-        <h2 class="text-xl font-semibold leading-snug">{{ $view === 'bowling' ? 'Most wickets' : 'Most runs' }}</h2>
-        <p class="mt-2 max-w-2xl text-sm leading-6 text-faint">Ranked from the same deliveries. A player with no balls in this folder is left off the bowling list.</p>
+        <p class="page-kicker">{{ $side === 'women' ? 'Women\'s T20 internationals' : 'Men\'s T20 internationals' }}</p>
+        <h2 class="page-title">{{ $view === 'bowling' ? 'Most wickets' : 'Most runs' }}</h2>
+        <p class="page-lead">
+            @if ($competition === '' && $season === '')
+                Full T20 international record from every match in this dataset.
+            @else
+                From the selected competition and season.
+            @endif
+            @if ($view === 'bowling')
+                A player with no balls in these matches is left off the bowling list.
+            @endif
+        </p>
     </section>
 
     @include('browse.player-table')

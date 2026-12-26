@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\DB;
+
 class Catalogue
 {
     public static function side(string $value): string
@@ -12,21 +14,15 @@ class Catalogue
     public static function scoped(string $side, string $event, string $season): array
     {
         $gender = $side === 'women' ? 'female' : 'male';
-        $matches = [];
-        foreach (self::all() as $match) {
-            if ($match['gender'] !== $gender) {
-                continue;
-            }
-            if ($event !== '' && $match['event'] !== $event) {
-                continue;
-            }
-            if ($season !== '' && $match['season'] !== $season) {
-                continue;
-            }
-            $matches[] = $match;
+        $query = DB::table('matches')->where('gender', $gender)->orderByDesc('date')->orderByDesc('id');
+        if ($event !== '') {
+            $query->where('event', $event);
+        }
+        if ($season !== '') {
+            $query->where('season', $season);
         }
 
-        return $matches;
+        return self::hydrate($query->get()->all());
     }
 
     public static function events(string $side): array
@@ -37,6 +33,35 @@ class Catalogue
     public static function seasons(string $side): array
     {
         return self::unique($side, 'season');
+    }
+
+    public static function choices(string $side, string $event = '', string $season = ''): array
+    {
+        $gender = $side === 'women' ? 'female' : 'male';
+        $query = DB::table('matches')
+            ->where('gender', $gender)
+            ->orderByDesc('date')
+            ->orderByDesc('id');
+        if ($event !== '') {
+            $query->where('event', $event);
+        }
+        if ($season !== '') {
+            $query->where('season', $season);
+        }
+        $rows = $query->get(['id', 'title', 'date', 'season', 'gender', 'event']);
+
+        $list = [];
+        foreach ($rows as $row) {
+            $list[] = [
+                'id' => (string) $row->id,
+                'title' => (string) $row->title,
+                'date' => (string) $row->date,
+                'season' => (string) $row->season,
+                'gender' => (string) $row->gender,
+            ];
+        }
+
+        return $list;
     }
 
     public static function glance(array $matches): array
@@ -136,36 +161,44 @@ class Catalogue
 
     public static function players(array $matches, string $view): array
     {
+        $ids = array_column($matches, 'id');
+        if ($ids === []) {
+            return [];
+        }
+
         $rows = [];
-        foreach ($matches as $match) {
-            foreach ($match['xi'] as $team => $names) {
-                foreach ($names as $name) {
-                    $row = &self::row($rows, $name, $team);
-                    $row['inns']++;
-                    unset($row);
-                }
+        foreach (array_chunk($ids, 400) as $chunk) {
+            $xi = DB::table('match_players')->whereIn('match_id', $chunk)->get(['name', 'team']);
+            foreach ($xi as $item) {
+                $row = &self::row($rows, (string) $item->name, (string) $item->team);
+                $row['inns']++;
+                unset($row);
             }
-            $teams = $match['teams'];
-            foreach ($match['innings'] as $innings) {
-                $batting = $innings['team'];
-                $bowling = $teams[0] === $batting ? ($teams[1] ?? '') : $teams[0];
-                foreach ($innings['batting'] as $name => $stat) {
-                    $row = &self::row($rows, $name, $batting);
-                    $row['runs'] += $stat['runs'];
-                    $row['balls'] += $stat['balls'];
-                    $row['outs'] += $stat['outs'];
-                    unset($row);
-                }
-                if ($bowling === '') {
-                    continue;
-                }
-                foreach ($innings['bowling'] as $name => $stat) {
-                    $row = &self::row($rows, $name, $bowling);
-                    $row['wickets'] += $stat['wickets'];
-                    $row['bowler_runs'] += $stat['runs'];
-                    $row['legal'] += $stat['legal'];
-                    unset($row);
-                }
+
+            $batting = DB::table('batting_figures')
+                ->whereIn('match_id', $chunk)
+                ->select('player', 'team', DB::raw('SUM(runs) as runs'), DB::raw('SUM(balls) as balls'), DB::raw('SUM(outs) as outs'))
+                ->groupBy('player', 'team')
+                ->get();
+            foreach ($batting as $item) {
+                $row = &self::row($rows, (string) $item->player, (string) $item->team);
+                $row['runs'] += (int) $item->runs;
+                $row['balls'] += (int) $item->balls;
+                $row['outs'] += (int) $item->outs;
+                unset($row);
+            }
+
+            $bowling = DB::table('bowling_figures')
+                ->whereIn('match_id', $chunk)
+                ->select('player', 'team', DB::raw('SUM(runs) as runs'), DB::raw('SUM(legal) as legal'), DB::raw('SUM(wickets) as wickets'))
+                ->groupBy('player', 'team')
+                ->get();
+            foreach ($bowling as $item) {
+                $row = &self::row($rows, (string) $item->player, (string) $item->team);
+                $row['wickets'] += (int) $item->wickets;
+                $row['bowler_runs'] += (int) $item->runs;
+                $row['legal'] += (int) $item->legal;
+                unset($row);
             }
         }
 
@@ -197,33 +230,79 @@ class Catalogue
             return $cache;
         }
 
-        $folder = base_path('data/cricsheet');
-        if (! is_dir($folder)) {
-            return $cache = [];
-        }
-
-        $files = glob($folder.'/*.json') ?: [];
-        sort($files);
-        $matches = [];
-        foreach ($files as $file) {
-            $parsed = self::one($file);
-            if ($parsed !== null) {
-                $matches[] = $parsed;
-            }
-        }
-        usort($matches, fn (array $a, array $b) => $b['date'] <=> $a['date']);
-
-        return $cache = $matches;
+        return $cache = self::hydrate(
+            DB::table('matches')->orderByDesc('date')->orderByDesc('id')->get()->all()
+        );
     }
 
     private static function unique(string $side, string $key): array
     {
-        $values = [];
-        foreach (self::scoped($side, '', '') as $match) {
-            $values[$match[$key]] = true;
+        $gender = $side === 'women' ? 'female' : 'male';
+        $values = DB::table('matches')->where('gender', $gender)->distinct()->orderBy($key)->pluck($key)->all();
+
+        return array_values(array_map('strval', $values));
+    }
+
+    private static function hydrate(array $rows): array
+    {
+        if ($rows === []) {
+            return [];
         }
-        $list = array_keys($values);
-        sort($list);
+
+        $ids = [];
+        $matches = [];
+        foreach ($rows as $row) {
+            $id = (string) $row->id;
+            $ids[] = $id;
+            $teams = [(string) $row->team_one, (string) $row->team_two];
+            $matches[$id] = [
+                'id' => $id,
+                'gender' => (string) $row->gender,
+                'event' => (string) $row->event,
+                'date' => (string) $row->date,
+                'season' => (string) $row->season,
+                'venue' => (string) $row->venue,
+                'teams' => $teams,
+                'title' => (string) $row->title,
+                'xi' => [
+                    $teams[0] => [],
+                    $teams[1] => [],
+                ],
+                'innings' => [],
+            ];
+        }
+
+        foreach (array_chunk($ids, 400) as $chunk) {
+            $players = DB::table('match_players')
+                ->whereIn('match_id', $chunk)
+                ->orderBy('position')
+                ->get(['match_id', 'team', 'name']);
+            foreach ($players as $player) {
+                $id = (string) $player->match_id;
+                $team = (string) $player->team;
+                if (! isset($matches[$id]['xi'][$team])) {
+                    $matches[$id]['xi'][$team] = [];
+                }
+                $matches[$id]['xi'][$team][] = (string) $player->name;
+            }
+
+            $innings = DB::table('innings')
+                ->whereIn('match_id', $chunk)
+                ->orderBy('innings_no')
+                ->get(['match_id', 'team', 'runs', 'wickets']);
+            foreach ($innings as $item) {
+                $matches[(string) $item->match_id]['innings'][] = [
+                    'team' => (string) $item->team,
+                    'runs' => (int) $item->runs,
+                    'wickets' => (int) $item->wickets,
+                ];
+            }
+        }
+
+        $list = [];
+        foreach ($ids as $id) {
+            $list[] = $matches[$id];
+        }
 
         return $list;
     }
@@ -246,102 +325,5 @@ class Catalogue
         }
 
         return $rows[$key];
-    }
-
-    private static function one(string $file): ?array
-    {
-        $raw = file_get_contents($file);
-        if ($raw === false) {
-            return null;
-        }
-        $data = json_decode($raw, true);
-        if (! is_array($data) || ! isset($data['info'])) {
-            return null;
-        }
-
-        $info = $data['info'];
-        $teams = array_values($info['teams'] ?? []);
-        if ($teams === []) {
-            return null;
-        }
-
-        $players = $info['players'] ?? [];
-        $xi = [];
-        foreach ($teams as $team) {
-            $xi[$team] = array_values(array_map('strval', array_slice($players[$team] ?? [], 0, 11)));
-        }
-
-        $innings = [];
-        foreach ($data['innings'] ?? [] as $item) {
-            $team = (string) ($item['team'] ?? '');
-            if ($team === '') {
-                continue;
-            }
-            $runs = 0;
-            $wickets = 0;
-            $batting = [];
-            $bowling = [];
-            foreach ($item['overs'] ?? [] as $over) {
-                foreach ($over['deliveries'] ?? [] as $delivery) {
-                    $batter = (string) ($delivery['batter'] ?? '');
-                    $bowler = (string) ($delivery['bowler'] ?? '');
-                    $batterRuns = (int) ($delivery['runs']['batter'] ?? 0);
-                    $total = (int) ($delivery['runs']['total'] ?? 0);
-                    $extras = $delivery['extras'] ?? [];
-                    $wide = (int) ($extras['wides'] ?? 0) > 0;
-                    $noBall = (int) ($extras['noballs'] ?? 0) > 0;
-                    $byes = (int) ($extras['byes'] ?? 0) + (int) ($extras['legbyes'] ?? 0);
-                    $runs += $total;
-                    if ($batter !== '') {
-                        $batting[$batter] ??= ['runs' => 0, 'balls' => 0, 'outs' => 0];
-                        $batting[$batter]['runs'] += $batterRuns;
-                        if (! $wide) {
-                            $batting[$batter]['balls']++;
-                        }
-                    }
-                    if ($bowler !== '') {
-                        $bowling[$bowler] ??= ['runs' => 0, 'legal' => 0, 'wickets' => 0];
-                        $bowling[$bowler]['runs'] += max(0, $total - $byes);
-                        if (! $wide && ! $noBall) {
-                            $bowling[$bowler]['legal']++;
-                        }
-                    }
-                    foreach ($delivery['wickets'] ?? [] as $wicket) {
-                        $wickets++;
-                        $out = (string) ($wicket['player_out'] ?? '');
-                        if ($out !== '' && isset($batting[$out])) {
-                            $batting[$out]['outs']++;
-                        }
-                        $kind = (string) ($wicket['kind'] ?? '');
-                        if ($bowler !== '' && ! in_array($kind, ['run out', 'retired hurt', 'obstructing the field'], true)) {
-                            $bowling[$bowler]['wickets']++;
-                        }
-                    }
-                }
-            }
-            $innings[] = [
-                'team' => $team,
-                'runs' => $runs,
-                'wickets' => $wickets,
-                'batting' => $batting,
-                'bowling' => $bowling,
-            ];
-        }
-
-        $date = (string) ($info['dates'][0] ?? '');
-        $event = $info['event']['name'] ?? 'Other';
-
-        return [
-            'id' => pathinfo($file, PATHINFO_FILENAME),
-            'gender' => (string) ($info['gender'] ?? ''),
-            'event' => (string) $event,
-            'date' => $date,
-            'season' => strlen($date) >= 4 ? substr($date, 0, 4) : '',
-            'venue' => (string) ($info['venue'] ?? ''),
-            'teams' => $teams,
-            'title' => $teams[0].' v '.($teams[1] ?? ''),
-            'xi' => $xi,
-            'innings' => $innings,
-        ];
     }
 }

@@ -12,58 +12,73 @@ class ComparisonController extends Controller
 {
     public function index(Request $request)
     {
+        $group = Catalogue::side((string) $request->input('side', $request->query('side', 'men')));
+
         if ($request->isMethod('post')) {
             $request->session()->put('comparison', [
                 'match' => (string) $request->input('match', ''),
                 'team' => (string) $request->input('team', ''),
                 'player' => (string) $request->input('player', ''),
-                'match_id' => trim((string) $request->input('match_id', '')),
                 'ask' => trim((string) $request->input('ask', '')),
+                'competition' => trim((string) $request->input('competition', '')),
+                'season' => trim((string) $request->input('season', '')),
             ]);
 
-            return redirect()->route('matchups', [], 303);
+            return redirect()->route('matchups', $group === 'women' ? ['side' => 'women'] : [], 303);
         }
 
-        $group = Catalogue::side((string) $request->query('side', 'men'));
-        if ($request->hasAny(['match', 'team', 'player', 'match_id', 'ask'])) {
+        if ($request->hasAny(['match', 'team', 'player', 'ask', 'competition', 'season'])) {
             $current = $request->session()->get('comparison', []);
-            foreach (['match', 'team', 'player', 'match_id', 'ask'] as $key) {
+            foreach (['match', 'team', 'player', 'ask', 'competition', 'season'] as $key) {
                 if ($request->exists($key)) {
                     $current[$key] = trim((string) $request->query($key, ''));
                 }
+            }
+            if ($request->exists('match') && ! $request->exists('competition') && ! $request->exists('season')) {
+                $current['competition'] = '';
+                $current['season'] = '';
             }
             $request->session()->put('comparison', $current);
 
             return redirect()->route('matchups', $group === 'women' ? ['side' => 'women'] : [], 303);
         }
 
-        if ($group === 'women') {
+        $choice = $request->session()->get('comparison', []);
+        $competition = trim((string) ($choice['competition'] ?? ''));
+        $season = trim((string) ($choice['season'] ?? ''));
+        $matches = Catalogue::choices($group, $competition, $season);
+        if ($group !== 'women' && $competition === '' && $season === '') {
+            $matches = array_merge(SampleMatches::all(), $matches);
+        }
+
+        if ($matches === []) {
             return view('browse.unavailable', [
                 'page' => 'matchups',
-                'side' => 'women',
+                'side' => $group,
                 'title' => 'Matchups',
-                'message' => 'No women\'s matches are in this folder, so there is no lineup to compare.',
+                'message' => $group === 'women' ? 'No women\'s matches are available for this filter.' : 'No matches are available for this filter.',
             ]);
         }
 
-        $choice = $request->session()->get('comparison', []);
-
-        $matches = array_merge(CricsheetMatches::all(), SampleMatches::all());
-        $typed = trim((string) ($choice['match_id'] ?? ''));
-        $selectedId = $typed !== '' ? $typed : (string) ($choice['match'] ?? $matches[0]['id']);
-
-        $match = null;
-        foreach ($matches as $item) {
-            if ($item['id'] === $selectedId) {
-                $match = $item;
-                break;
-            }
+        $selectedId = (string) ($choice['match'] ?? $matches[0]['id']);
+        $ids = array_column($matches, 'id');
+        if (! in_array($selectedId, $ids, true)) {
+            $selectedId = (string) $matches[0]['id'];
         }
 
+        $match = $this->loadMatch($selectedId, $group);
         $error = null;
         if ($match === null) {
-            $error = 'No match with id '.$selectedId.'.';
-            $match = $matches[0];
+            $match = $this->loadMatch((string) $matches[0]['id'], $group);
+        }
+
+        if ($match === null) {
+            return view('browse.unavailable', [
+                'page' => 'matchups',
+                'side' => $group,
+                'title' => 'Matchups',
+                'message' => 'No matches are available to compare.',
+            ]);
         }
 
         $match = $this->withSides($match);
@@ -86,9 +101,11 @@ class ComparisonController extends Controller
         $match['xi'] = $side['xi'];
         $match['other_xi'] = $otherName === '' ? [] : array_column($match['sides'][$otherName]['xi'], 'name');
         $match['base'] = ['runs' => $side['runs'], 'wickets' => $side['wickets']];
-        $match['balls'] = $side['balls'];
         $match['ball_count'] = $side['ball_count'];
         $match['batted'] = $side['batted'];
+        $match['card'] = $side['batting'] ?? [];
+        $match['attack'] = $side['bowling'] ?? [];
+        $match['scoreboard'] = $match['scoreboard'] ?? [];
 
         $playerName = (string) ($choice['player'] ?? $match['xi'][0]['name']);
         $player = null;
@@ -133,7 +150,6 @@ class ComparisonController extends Controller
         return view('comparison', [
             'matches' => $matches,
             'match' => $match,
-            'typedId' => $typed,
             'player' => $player,
             'standIn' => $standIn,
             'original' => $original,
@@ -147,7 +163,32 @@ class ComparisonController extends Controller
             'team' => $team,
             'side' => $group,
             'page' => 'matchups',
+            'competition' => $competition,
+            'season' => $season,
+            'events' => Catalogue::events($group),
+            'seasons' => Catalogue::seasons($group),
         ]);
+    }
+
+    private function loadMatch(string $id, string $group): ?array
+    {
+        foreach (SampleMatches::all() as $sample) {
+            if ($sample['id'] === $id) {
+                return $group === 'women' ? null : $sample;
+            }
+        }
+
+        $match = CricsheetMatches::find($id);
+        if ($match === null) {
+            return null;
+        }
+
+        $gender = $group === 'women' ? 'female' : 'male';
+        if (($match['gender'] ?? '') !== $gender) {
+            return null;
+        }
+
+        return $match;
     }
 
     private function withSides(array $match): array
@@ -161,44 +202,59 @@ class ComparisonController extends Controller
                 'xi' => $match['xi'],
                 'runs' => $match['base']['runs'],
                 'wickets' => $match['base']['wickets'],
-                'balls' => [],
                 'ball_count' => 0,
                 'batted' => true,
+                'batting' => [],
+                'bowling' => [],
             ],
         ];
+        $match['scoreboard'] = [[
+            'team' => 'Sample XI',
+            'runs' => $match['base']['runs'],
+            'wickets' => $match['base']['wickets'],
+            'ball_count' => 0,
+            'innings_no' => 1,
+        ]];
+        $match['date'] = '';
+        $match['venue'] = '';
+        $match['event'] = 'Saved example';
 
         return $match;
     }
 
     private function reply(string $asked, array $player, ?string $standIn, array $match, ?array $after, ?array $difference): string
     {
-        $question = strtolower($asked);
+        $question = strtolower(trim($asked));
         $name = $player['name'];
         $base = $match['base'];
 
         if (($match['source'] ?? '') === 'cricsheet') {
             $place = $standIn === null
-                ? 'The file does not name a bench, so the place is left open.'
+                ? 'The match does not name a bench, so the place is left open.'
                 : $standIn.' comes in.';
             if (! ($match['batted'] ?? true)) {
-                return $name.' is in the '.$match['batting'].' XI. This team did not bat in the file, so there is no innings total.';
+                return $name.' is in the '.$match['batting'].' XI. This team did not bat in the match, so there is no innings total.';
             }
 
-            $fileLine = $name.' is taken out of the '.$match['batting'].' XI. '.$place.' The innings on the file is '.$base['runs'].' for '.$base['wickets'].'.';
+            $fileLine = $name.' is taken out of the '.$match['batting'].' XI. '.$place.' The innings on the match is '.$base['runs'].' for '.$base['wickets'].'.';
 
-            if ($question === '' || str_contains($question, 'who') || str_contains($question, 'stand') || str_contains($question, 'replace')) {
-                return $fileLine;
+            if ($question === '' || $question === 'who') {
+                if ($standIn === null) {
+                    return $name.' is taken out of the '.$match['batting'].' XI. No replacement is listed for this match, so the place stays empty.';
+                }
+
+                return $standIn.' comes in for '.$name.'. '.$standIn.' is the next listed '.$player['role'].'.';
             }
 
-            if (str_contains($question, 'run')) {
-                return 'The first innings on the file is '.$base['runs'].' runs. I have not filled in a figure for '.$name.' removed.';
+            if ($question === 'runs') {
+                return 'The innings on the match is '.$base['runs'].' runs. There is no after-figure for '.$name.' removed.';
             }
 
-            if (str_contains($question, 'wicket')) {
-                return 'The first innings on the file is '.$base['wickets'].' wickets. I have not filled in a figure for '.$name.' removed.';
+            if ($question === 'wickets') {
+                return 'The innings on the match is '.$base['wickets'].' wickets. There is no after-figure for '.$name.' removed.';
             }
 
-            return 'I can say who is out, the runs on the file, or the wickets on the file.';
+            return $fileLine;
         }
 
         if ($after === null) {
@@ -212,15 +268,15 @@ class ComparisonController extends Controller
             return 'If '.$name.' is unavailable, '.$standIn.' comes in. The sample goes from '.$base['runs'].' for '.$base['wickets'].' to '.$after['runs'].' for '.$after['wickets'].'. That is '.$runsLine.' and '.$wicketsLine.'.';
         }
 
-        if (str_contains($question, 'who') || str_contains($question, 'stand') || str_contains($question, 'replace')) {
+        if ($question === 'who') {
             return $standIn.' comes in for '.$name.'. '.$standIn.' is the next listed '.$player['role'].'.';
         }
 
-        if (str_contains($question, 'run')) {
+        if ($question === 'runs') {
             return 'Original XI is '.$base['runs'].' runs. With '.$name.' removed it is '.$after['runs'].', so '.$runsLine.'.';
         }
 
-        if (str_contains($question, 'wicket')) {
+        if ($question === 'wickets') {
             return 'Original XI is '.$base['wickets'].' wickets. With '.$name.' removed it is '.$after['wickets'].', so '.$wicketsLine.'.';
         }
 

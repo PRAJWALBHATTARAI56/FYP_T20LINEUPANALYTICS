@@ -4,10 +4,20 @@
     @include('partials.filters')
     @include('browse.discipline')
 
-    <section>
-        <h2 class="text-xl font-semibold leading-snug">Players in these matches</h2>
-        <p class="mt-2 max-w-2xl text-sm leading-6 text-faint">Each row is counted from the deliveries in the selected files. This is not a career list.</p>
+    <section class="card overflow-hidden">
+        <div class="px-5 pt-5">
+            <p class="page-kicker">{{ $view === 'bowling' ? 'Bowling' : 'Batting' }}</p>
+            <h2 class="page-title">Players</h2>
+            <p class="page-lead">
+                @if ($competition === '' && $season === '')
+                    Full T20 international record from every match in this dataset.
+                @else
+                    Counted from the selected competition and season.
+                @endif
+            </p>
+        </div>
+        <div class="mt-4">
+            @include('browse.player-table')
+        </div>
     </section>
-
-    @include('browse.player-table')
 @endsection

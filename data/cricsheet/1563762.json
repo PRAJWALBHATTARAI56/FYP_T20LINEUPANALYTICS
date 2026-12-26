@@ -2,7 +2,7 @@
   "meta": {
     "data_version": "1.3.0",
     "created": "2026-12-12",
-    "revision": 1
+    "revision": 2
   },
   "info": {
     "balls_per_over": 6,
@@ -32,11 +32,11 @@
     ],
     "players": {
       "Gambia": [
-        "Badi",
+        "Mustapha Suwareh",
         "Micheal Demba",
         "F Campbell",
         "David Demba",
-        "Mansa",
+        "Abubacarr Kuyateh",
         "Ismaila Tanba",
         "ML Bojang",
         "P Faye",
@@ -61,10 +61,10 @@
     "registry": {
       "people": {
         "AJ Prajapati": "3094606e",
+        "Abubacarr Kuyateh": "0ec45a9a",
         "Alieu Gibba": "a5526c87",
         "B Botcha": "041db176",
         "B Jaye": "063d0e83",
-        "Badi": "23fa20f8",
         "David Demba": "2c8d5886",
         "F Campbell": "02c3024c",
         "Ismaila Tanba": "180e2c15",
@@ -72,8 +72,8 @@
         "M Jobarteh": "4a2ce060",
         "ML Bojang": "c2409632",
         "MS Diakite": "69795fcd",
-        "Mansa": "a72c41e9",
         "Micheal Demba": "4b64c084",
+        "Mustapha Suwareh": "44116edc",
         "P Faye": "58984fd0",
         "RM Sheillani": "0121996e",
         "S Kamate": "d7af6207",
@@ -108,7 +108,7 @@
           "deliveries": [
             {
               "actual_delivery": "0.1",
-              "batter": "Badi",
+              "batter": "Mustapha Suwareh",
               "bowler": "SG Diaby",
               "non_striker": "Micheal Demba",
               "runs": {
@@ -119,7 +119,7 @@
             },
             {
               "actual_delivery": "0.2",
-              "batter": "Badi",
+              "batter": "Mustapha Suwareh",
               "bowler": "SG Diaby",
               "non_striker": "Micheal Demba",
               "runs": {
@@ -130,7 +130,7 @@
             },
             {
               "actual_delivery": "0.3",
-              "batter": "Badi",
+              "batter": "Mustapha Suwareh",
               "bowler": "SG Diaby",
               "non_striker": "Micheal Demba",
               "runs": {
@@ -143,7 +143,7 @@
               "actual_delivery": "0.4",
               "batter": "Micheal Demba",
               "bowler": "SG Diaby",
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 0,
                 "extras": 0,
@@ -154,7 +154,7 @@
               "actual_delivery": "0.5",
               "batter": "Micheal Demba",
               "bowler": "SG Diaby",
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 0,
                 "extras": 0,
@@ -171,7 +171,7 @@
               "actual_delivery": "0.6",
               "batter": "F Campbell",
               "bowler": "SG Diaby",
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 0,
                 "extras": 0,
@@ -191,7 +191,7 @@
           "deliveries": [
             {
               "actual_delivery": "1.1",
-              "batter": "Badi",
+              "batter": "Mustapha Suwareh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -202,7 +202,7 @@
             },
             {
               "actual_delivery": "1.2",
-              "batter": "Badi",
+              "batter": "Mustapha Suwareh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -215,7 +215,7 @@
               "actual_delivery": "1.3",
               "batter": "David Demba",
               "bowler": "S Shailesh",
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 1,
                 "extras": 0,
@@ -224,7 +224,7 @@
             },
             {
               "actual_delivery": "1.4",
-              "batter": "Badi",
+              "batter": "Mustapha Suwareh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -237,7 +237,7 @@
               "actual_delivery": "1.5",
               "batter": "David Demba",
               "bowler": "S Shailesh",
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 0,
                 "extras": 0,
@@ -248,7 +248,7 @@
               "actual_delivery": "1.6",
               "batter": "David Demba",
               "bowler": "S Shailesh",
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 2,
                 "extras": 0,
@@ -262,7 +262,7 @@
           "deliveries": [
             {
               "actual_delivery": "2.1",
-              "batter": "Badi",
+              "batter": "Mustapha Suwareh",
               "bowler": "SG Diaby",
               "non_striker": "David Demba",
               "runs": {
@@ -278,7 +278,7 @@
               "extras": {
                 "noballs": 1
               },
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 0,
                 "extras": 1,
@@ -289,7 +289,7 @@
               "actual_delivery": "2.2",
               "batter": "David Demba",
               "bowler": "SG Diaby",
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 0,
                 "extras": 0,
@@ -300,7 +300,7 @@
               "actual_delivery": "2.3",
               "batter": "David Demba",
               "bowler": "SG Diaby",
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 6,
                 "extras": 0,
@@ -311,7 +311,7 @@
               "actual_delivery": "2.4",
               "batter": "David Demba",
               "bowler": "SG Diaby",
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 1,
                 "extras": 0,
@@ -320,7 +320,7 @@
             },
             {
               "actual_delivery": "2.5",
-              "batter": "Badi",
+              "batter": "Mustapha Suwareh",
               "bowler": "SG Diaby",
               "non_striker": "David Demba",
               "runs": {
@@ -333,7 +333,7 @@
               "actual_delivery": "2.6",
               "batter": "David Demba",
               "bowler": "SG Diaby",
-              "non_striker": "Badi",
+              "non_striker": "Mustapha Suwareh",
               "runs": {
                 "batter": 0,
                 "extras": 0,
@@ -347,7 +347,7 @@
           "deliveries": [
             {
               "actual_delivery": "3.1",
-              "batter": "Badi",
+              "batter": "Mustapha Suwareh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -357,14 +357,14 @@
               },
               "wickets": [
                 {
-                  "player_out": "Badi",
+                  "player_out": "Mustapha Suwareh",
                   "kind": "bowled"
                 }
               ]
             },
             {
               "actual_delivery": "3.2",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -375,7 +375,7 @@
             },
             {
               "actual_delivery": "3.3",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -386,7 +386,7 @@
             },
             {
               "actual_delivery": "3.4",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -397,7 +397,7 @@
             },
             {
               "actual_delivery": "3.5",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "S Shailesh",
               "extras": {
                 "wides": 1
@@ -411,7 +411,7 @@
             },
             {
               "actual_delivery": "3.5",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -422,7 +422,7 @@
             },
             {
               "actual_delivery": "3.6",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -438,7 +438,7 @@
           "deliveries": [
             {
               "actual_delivery": "4.1",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "L Sanogo",
               "non_striker": "David Demba",
               "runs": {
@@ -449,7 +449,7 @@
             },
             {
               "actual_delivery": "4.2",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "L Sanogo",
               "non_striker": "David Demba",
               "runs": {
@@ -460,7 +460,7 @@
             },
             {
               "actual_delivery": "4.3",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "L Sanogo",
               "non_striker": "David Demba",
               "runs": {
@@ -471,7 +471,7 @@
             },
             {
               "actual_delivery": "4.4",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "L Sanogo",
               "non_striker": "David Demba",
               "runs": {
@@ -487,7 +487,7 @@
               "extras": {
                 "wides": 1
               },
-              "non_striker": "Mansa",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 0,
                 "extras": 1,
@@ -498,7 +498,7 @@
               "actual_delivery": "4.5",
               "batter": "David Demba",
               "bowler": "L Sanogo",
-              "non_striker": "Mansa",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 2,
                 "extras": 0,
@@ -509,7 +509,7 @@
               "actual_delivery": "4.6",
               "batter": "David Demba",
               "bowler": "L Sanogo",
-              "non_striker": "Mansa",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 4,
                 "extras": 0,
@@ -523,7 +523,7 @@
           "deliveries": [
             {
               "actual_delivery": "5.1",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -536,7 +536,7 @@
               "actual_delivery": "5.2",
               "batter": "David Demba",
               "bowler": "S Shailesh",
-              "non_striker": "Mansa",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 2,
                 "extras": 0,
@@ -547,7 +547,7 @@
               "actual_delivery": "5.3",
               "batter": "David Demba",
               "bowler": "S Shailesh",
-              "non_striker": "Mansa",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 1,
                 "extras": 0,
@@ -556,7 +556,7 @@
             },
             {
               "actual_delivery": "5.4",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -567,7 +567,7 @@
             },
             {
               "actual_delivery": "5.5",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -578,7 +578,7 @@
             },
             {
               "actual_delivery": "5.6",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "S Shailesh",
               "non_striker": "David Demba",
               "runs": {
@@ -596,7 +596,7 @@
               "actual_delivery": "6.1",
               "batter": "David Demba",
               "bowler": "L Sanogo",
-              "non_striker": "Mansa",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 2,
                 "extras": 0,
@@ -607,7 +607,7 @@
               "actual_delivery": "6.2",
               "batter": "David Demba",
               "bowler": "L Sanogo",
-              "non_striker": "Mansa",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 0,
                 "extras": 0,
@@ -618,7 +618,7 @@
               "actual_delivery": "6.3",
               "batter": "David Demba",
               "bowler": "L Sanogo",
-              "non_striker": "Mansa",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 2,
                 "extras": 0,
@@ -629,7 +629,7 @@
               "actual_delivery": "6.4",
               "batter": "David Demba",
               "bowler": "L Sanogo",
-              "non_striker": "Mansa",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 0,
                 "extras": 0,
@@ -640,7 +640,7 @@
               "actual_delivery": "6.5",
               "batter": "David Demba",
               "bowler": "L Sanogo",
-              "non_striker": "Mansa",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 1,
                 "extras": 0,
@@ -649,7 +649,7 @@
             },
             {
               "actual_delivery": "6.6",
-              "batter": "Mansa",
+              "batter": "Abubacarr Kuyateh",
               "bowler": "L Sanogo",
               "non_striker": "David Demba",
               "runs": {
@@ -659,7 +659,7 @@
               },
               "wickets": [
                 {
-                  "player_out": "Mansa",
+                  "player_out": "Abubacarr Kuyateh",
                   "fielders": [
                     {
                       "name": "S Kamate"
@@ -678,7 +678,7 @@
               "actual_delivery": "7.1",
               "batter": "David Demba",
               "bowler": "Vamshi Reddy",
-              "non_striker": "Ismaila Tanba",
+              "non_striker": "Abubacarr Kuyateh",
               "runs": {
                 "batter": 1,
                 "extras": 0,
@@ -1752,7 +1752,7 @@
             {
               "actual_delivery": "0.1",
               "batter": "TM Macalou",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "Vamshi Reddy",
               "runs": {
                 "batter": 0,
@@ -1763,7 +1763,7 @@
             {
               "actual_delivery": "0.2",
               "batter": "TM Macalou",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "Vamshi Reddy",
               "runs": {
                 "batter": 0,
@@ -1774,7 +1774,7 @@
             {
               "actual_delivery": "0.3",
               "batter": "TM Macalou",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "Vamshi Reddy",
               "runs": {
                 "batter": 0,
@@ -1785,7 +1785,7 @@
             {
               "actual_delivery": "0.4",
               "batter": "TM Macalou",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "Vamshi Reddy",
               "runs": {
                 "batter": 0,
@@ -1796,7 +1796,7 @@
             {
               "actual_delivery": "0.5",
               "batter": "TM Macalou",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "Vamshi Reddy",
               "runs": {
                 "batter": 0,
@@ -1807,7 +1807,7 @@
             {
               "actual_delivery": "0.6",
               "batter": "TM Macalou",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "extras": {
                 "wides": 1
               },
@@ -1821,7 +1821,7 @@
             {
               "actual_delivery": "0.6",
               "batter": "TM Macalou",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "Vamshi Reddy",
               "runs": {
                 "batter": 0,
@@ -1922,7 +1922,7 @@
             {
               "actual_delivery": "2.1",
               "batter": "Vamshi Reddy",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "extras": {
                 "wides": 1
               },
@@ -1936,7 +1936,7 @@
             {
               "actual_delivery": "2.1",
               "batter": "Vamshi Reddy",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "TM Macalou",
               "runs": {
                 "batter": 0,
@@ -1958,7 +1958,7 @@
             {
               "actual_delivery": "2.2",
               "batter": "B Botcha",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "TM Macalou",
               "runs": {
                 "batter": 0,
@@ -1969,7 +1969,7 @@
             {
               "actual_delivery": "2.3",
               "batter": "B Botcha",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "TM Macalou",
               "runs": {
                 "batter": 0,
@@ -1980,7 +1980,7 @@
             {
               "actual_delivery": "2.4",
               "batter": "B Botcha",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "TM Macalou",
               "runs": {
                 "batter": 0,
@@ -1991,7 +1991,7 @@
             {
               "actual_delivery": "2.5",
               "batter": "B Botcha",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "TM Macalou",
               "runs": {
                 "batter": 1,
@@ -2002,7 +2002,7 @@
             {
               "actual_delivery": "2.6",
               "batter": "TM Macalou",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "B Botcha",
               "runs": {
                 "batter": 0,
@@ -2877,7 +2877,7 @@
             {
               "actual_delivery": "13.1",
               "batter": "Z Makadji",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "S Shailesh",
               "runs": {
                 "batter": 0,
@@ -2888,7 +2888,7 @@
             {
               "actual_delivery": "13.2",
               "batter": "Z Makadji",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "S Shailesh",
               "runs": {
                 "batter": 0,
@@ -2910,7 +2910,7 @@
             {
               "actual_delivery": "13.3",
               "batter": "MS Diakite",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "S Shailesh",
               "runs": {
                 "batter": 0,
@@ -2927,7 +2927,7 @@
             {
               "actual_delivery": "13.4",
               "batter": "SG Diaby",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "S Shailesh",
               "runs": {
                 "batter": 1,
@@ -2938,7 +2938,7 @@
             {
               "actual_delivery": "13.5",
               "batter": "S Shailesh",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "SG Diaby",
               "runs": {
                 "batter": 0,
@@ -2960,7 +2960,7 @@
             {
               "actual_delivery": "13.6",
               "batter": "L Sanogo",
-              "bowler": "Mansa",
+              "bowler": "Abubacarr Kuyateh",
               "non_striker": "SG Diaby",
               "runs": {
                 "batter": 2,
@@ -3024,7 +3024,7 @@
                   "player_out": "SG Diaby",
                   "fielders": [
                     {
-                      "name": "Mansa"
+                      "name": "Abubacarr Kuyateh"
                     }
                   ],
                   "kind": "caught"
